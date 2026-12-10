@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>I'm Sorry, Madam Ji ❤️</title>
+<style>
+  :root { --pink:#e66f98; --deep:#a83d68; --cream:#fff8fb; }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; min-height:100vh; display:grid; place-items:center; overflow:hidden;
+    padding:22px; font-family: Georgia, "Times New Roman", serif;
+    background: radial-gradient(circle at top, #fff 0, #ffe8f0 48%, #f8d8e5 100%);
+    color:#663348;
+  }
+  .petals { position:fixed; inset:0; pointer-events:none; overflow:hidden; }
+  .petal {
+    position:absolute; top:-40px; opacity:.55; animation:fall linear infinite;
+    color:#e58aaa; font-size:20px;
+  }
+  @keyframes fall { to { transform:translate3d(50px,110vh,0) rotate(360deg); } }
+  .card {
+    width:min(560px,100%); position:relative; z-index:1; text-align:center;
+    padding:clamp(26px,6vw,48px) clamp(20px,5vw,42px);
+    border:1px solid #f4c7d7; border-radius:28px;
+    background:rgba(255,255,255,.88); box-shadow:0 20px 60px #b85c7b26;
+  }
+  .flower { font-size:38px; margin-bottom:8px; }
+  h1 { color:var(--deep); font-size:clamp(2rem,7vw,3.2rem); margin:8px 0 14px; }
+  .intro { font-size:1.12rem; line-height:1.7; margin:0 auto 24px; max-width:420px; }
+  .question { color:#a83d68; font-size:clamp(1.3rem,4vw,1.7rem); font-weight:bold; margin:22px 0; }
+  .buttons { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:14px; min-height:74px; }
+  button {
+    border:0; border-radius:999px; padding:13px 27px; min-height:48px;
+    font-size:1rem; font-weight:bold; cursor:pointer; transition:transform .25s ease, box-shadow .25s ease;
+    box-shadow:0 6px 16px #9d426126;
+  }
+  button:focus-visible { outline:3px solid #7a3452; outline-offset:4px; }
+  #yes { color:white; background:linear-gradient(135deg,#ed7da2,#c84d7b); transform:scale(var(--yes-scale,1)); }
+  #yes:hover { box-shadow:0 9px 22px #c84d7b55; }
+  #please { color:#a83d68; background:#ffe2ec; }
+  .hidden { display:none; }
+  #result { display:none; margin-top:25px; animation:pop .6s ease both; }
+  #result h2 { color:#c64e7d; font-size:clamp(2rem,8vw,3.4rem); margin:8px 0; }
+  #result p { font-size:1.25rem; line-height:1.5; margin:8px 0; }
+  @keyframes pop { from {opacity:0; transform:scale(.7)} to {opacity:1; transform:scale(1)} }
+  .small { font-family:Arial,sans-serif; color:#9b6a7c; font-size:.85rem; margin-top:22px; }
+  .confetti {
+    position:fixed; z-index:5; top:-15px; width:10px; height:15px; pointer-events:none;
+    animation:confetti-fall var(--duration) linear forwards;
+  }
+  @keyframes confetti-fall {
+    to { transform:translate3d(var(--drift),110vh,0) rotate(900deg); opacity:.9; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration:.01ms !important; transition-duration:.01ms !important; }
+  }
+</style>
+</head>
+<body>
+<div class="petals" id="petals" aria-hidden="true"></div>
+<main class="card">
+  <div class="flower" aria-hidden="true">🌷 🌸 🌷</div>
+  <h1>I'm Sorry, Madam Ji</h1>
+  <p class="intro">
+    I sincerely apologise for my mistake. I never meant to hurt or disappoint you.
+    I'll try to learn from this and do better. Please accept my apology. ❤️
+  </p>
+  <div class="question">Can you forgive me, Madam Ji? 🥺</div>
+  <div class="buttons" id="buttons">
+    <button id="yes" type="button">YES ❤️</button>
+    <button id="no" type="button">NO</button>
+    <button id="please" class="hidden" type="button">Please 🥺</button>
+  </div>
+  <section id="result" aria-live="polite">
+    <div style="font-size:2.5rem">🎉 💖 🌷 🎊</div>
+    <h2>YAYYY!</h2>
+    <p><strong>I LOVE YOU, MADAM JI! ❤️</strong></p>
+    <p>Thank you for forgiving me. You mean a lot to me!</p>
+    <div style="font-size:2rem">🌸 💗 🌸</div>
+  </section>
+  <p class="small">A little apology, made with sincerity.</p>
+</main>
+<script>
+  const yes = document.getElementById('yes');
+  const no = document.getElementById('no');
+  const please = document.getElementById('please');
+  const result = document.getElementById('result');
+  const buttons = document.getElementById('buttons');
+  let yesScale = 1;
+  let pleaseTaps = 0;
+
+  // Gentle falling flower petals in the background.
+  const petals = document.getElementById('petals');
+  for (let i = 0; i < 18; i++) {
+    const petal = document.createElement('span');
+    petal.className = 'petal';
+    petal.textContent = ['✿','❀','🌸'][i % 3];
+    petal.style.left = Math.random() * 100 + 'vw';
+    petal.style.animationDuration = (8 + Math.random() * 10) + 's';
+    petal.style.animationDelay = (-Math.random() * 15) + 's';
+    petal.style.fontSize = (14 + Math.random() * 13) + 'px';
+    petals.appendChild(petal);
+  }
+
+  no.addEventListener('click', () => {
+    no.classList.add('hidden');
+    please.classList.remove('hidden');
+    growYes();
+  });
+
+  please.addEventListener('click', () => {
+    pleaseTaps++;
+    growYes();
+    please.textContent = pleaseTaps % 2 ? 'Please 🥺' : 'One more chance? 🌷';
+  });
+
+  function growYes() {
+    yesScale = Math.min(yesScale + 0.16, 2.15);
+    yes.style.setProperty('--yes-scale', yesScale);
+  }
+
+  yes.addEventListener('click', () => {
+    buttons.style.display = 'none';
+    document.querySelector('.question').style.display = 'none';
+    result.style.display = 'block';
+    launchConfetti();
+  });
+
+  function launchConfetti() {
+    const colors = ['#f06292','#ffd166','#8ecae6','#b8e0a5','#cdb4db','#ff9f1c'];
+    for (let i = 0; i < 150; i++) {
+      const piece = document.createElement('span');
+      piece.className = 'confetti';
+      piece.style.left = Math.random() * 100 + 'vw';
+      piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+      piece.style.borderRadius = Math.random() > .5 ? '50%' : '2px';
+      piece.style.setProperty('--drift', (Math.random() * 260 - 130) + 'px');
+      piece.style.setProperty('--duration', (2.4 + Math.random() * 2.8) + 's');
+      piece.style.animationDelay = (Math.random() * .8) + 's';
+      document.body.appendChild(piece);
+      piece.addEventListener('animationend', () => piece.remove());
+    }
+  }
+</script>
+</body>
+</html>
